@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><title>JWM AUTO FARM · V0.4 Web Test</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--line:#303030;--red:#e32936;--muted:#aaa;--green:#48c78e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:20px 16px 14px;background:linear-gradient(135deg,#24090c,#090909 70%);border-bottom:1px solid #42171b}header h1{font-size:21px;margin:0 0 4px;letter-spacing:.5px}header p{color:#c8aeb0;font-size:12px;margin:0}.wrap{max-width:900px;margin:auto;padding:14px 12px 50px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 14px}.tab,button,select,input{font:inherit}.tab,button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:#fff;padding:10px 13px}.tab.active,button.primary{background:var(--red);border-color:var(--red)}button:disabled{opacity:.4}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field input,.field select,select,input{width:100%;background:#0e0e0e;border:1px solid #383838;border-radius:9px;padding:10px;color:white;min-width:0}.field input[type=number]{font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}.stat{background:#101010;border:1px solid #292929;border-radius:10px;padding:11px}.stat b{display:block;font-size:19px;margin-top:3px}.section-title{font-weight:700;margin:4px 0 12px}.building{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid #292929}.building:last-child{border:0}.building select{width:90px}.pill{font-size:11px;color:#ffb5ba;border:1px solid #693038;border-radius:30px;padding:3px 8px}.queueitem{background:#101010;border:1px solid #303030;border-radius:10px;padding:11px;margin:8px 0}.queueitem small{color:var(--muted)}.bar{height:6px;background:#333;border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--red)}.notice{background:#261b0d;border:1px solid #70501e;padding:10px;border-radius:9px;color:#f3d59b;font-size:12px}.good{color:var(--green)}.bad{color:#ff7a83}.hidden{display:none}.wide{width:100%}.foot{font-size:11px;color:#888;line-height:1.5;margin-top:16px}h2{font-size:17px;margin:0 0 12px}.smallbtn{padding:7px 9px;font-size:12px}.data-table{width:100%;border-collapse:collapse;font-size:12px}.data-table td,.data-table th{padding:7px;border-bottom:1px solid #303030;text-align:left}.data-table th{color:#aaa}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><h1>JWM AUTO FARM <span class="pill">WEB TEST</span></h1><p>Build Manager · companion scheduler · không tự thao tác trong game</p></header>
+<div class="wrap">
+<div id="load" class="panel">Đang tải dữ liệu Sổ tay kiến trúc V4.6.1…</div>
+<div id="app" class="hidden">
+<nav class="tabs"><button class="tab active" data-tab="build">Build Manager</button><button class="tab" data-tab="queue">Hàng chờ</button><button class="tab" data-tab="data">Dữ liệu</button></nav>
+<section id="build">
+<div class="panel"><div class="section-title">Thiết lập trận</div><div class="grid">
+<div class="field"><label>Chế độ</label><select id="mode"><option value="free">Free Battle</option><option value="ranked">Ranked Battle</option></select></div>
+<div class="field"><label>Giảm thời gian xây</label><select id="speed"><option value="0">0%</option><option value="20">20%</option><option value="40">40%</option><option value="60">60%</option></select></div>
+<div class="field"><label>Gỗ hiện có</label><input id="wood" type="number" min="0" value="0"></div>
+<div class="field"><label>Đá hiện có</label><input id="stone" type="number" min="0" value="0"></div>
+</div><p class="muted">Tài nguyên sẽ trừ khi công trình thực sự bắt đầu xây. Công trình chờ không bị bỏ qua nếu thiếu tài nguyên.</p></div>
+<div class="panel"><div class="section-title">Cấp công trình hiện tại</div><div id="levels"></div></div>
+<div class="panel"><div class="section-title">Thêm nâng cấp tiếp theo</div><div class="grid">
+<div class="field"><label>Công trình</label><select id="pick"></select></div>
+<div class="field"><label>Nâng lên cấp</label><input id="next" readonly></div></div>
+<div id="stepInfo" class="stat" style="margin:10px 0"></div><button id="add" class="primary wide">+ Thêm vào hàng chờ</button><p id="validation" class="muted"></p></div>
+<div class="grid"><div class="stat"><span class="muted">Gỗ còn lại</span><b id="woodLeft">0</b></div><div class="stat"><span class="muted">Đá còn lại</span><b id="stoneLeft">0</b></div></div>
+</section>
+<section id="queue" class="hidden"><div class="panel"><div class="between"><h2>Đang xây & chờ</h2><button id="clear" class="smallbtn">Xóa hàng chờ</button></div><div id="queueList"></div><div class="notice">Tối đa 2 công trình đang xây và 1 công trình chờ. Khi hoàn thành, công trình chờ sẽ được xét tự động. Trang cần mở để bộ đếm chạy; thông báo nền chưa được bật trong bản web thử nghiệm.</div></div></section>
+<section id="data" class="hidden"><div class="panel"><h2>Kiểm tra dữ liệu nguồn</h2><div id="dataSummary"></div><p class="muted">Dữ liệu lấy trực tiếp từ repository Sổ tay kiến trúc V4.6.1. Bản thử nghiệm cần kết nối mạng khi tải lần đầu.</p></div><div class="panel"><h2>Chi tiết các bước</h2><div class="field"><label>Chọn công trình</label><select id="detailPick"></select></div><div id="detail"></div></div></section>
+<p class="foot">Dữ liệu xây dựng: Sổ tay kiến trúc 90K ACRES V4.6.1. Tiến độ và thiết lập được lưu cục bộ trên trình duyệt này. Đây là prototype, chưa phải APK và chưa thay thế dữ liệu trong game.</p>
+</div></div>
+<script>
+const SOURCE='https://raw.githubusercontent.com/meohoangdeptrai1407/upgrade-ninety-thousand-acres/main/index.html';
+const IDS=[2001,2004,2008,2005,2006,2012,2013,2000,2003,2002,2017,2015];
+const LABELS={2001:'Thành Chính',2004:'Binh Doanh',2008:'Tiệm Rèn',2005:'Đại Sứ Quán',2006:'Chợ',2012:'Đình',2013:'Đồn Trại Biên Giới',2000:'Tường Thành',2003:'Kho',2002:'Kho Lương',2017:'Ngục Sắt',2015:'Tướng Điện'};
+let records={},state={mode:'free',speed:0,wood:0,stone:0,levels:{},queue:[]},tick=null;
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('vi-VN');
+function save(){localStorage.setItem('jwmaf_web_v04',JSON.stringify(state))}
+function loadState(){try{const s=JSON.parse(localStorage.getItem('jwmaf_web_v04'));if(s)state={...state,...s,levels:{...state.levels,...s.levels}}}catch(e){}}
+function sourceId(id){return id===2006?(state.mode==='free'?2006:2014):id}
+function rec(id){return records[sourceId(id)]}
+function level(id){return state.levels[id]??(records[id]?.starts_at_lv1?1:0)}
+function stepFor(id){return rec(id)?.steps.find(s=>s.from_lv===level(id))}
+function duration(s){return s['time_'+state.speed]??s.time_0}
+function sec(n){n=Math.max(0,Math.floor(n));return `${Math.floor(n/3600)}h ${Math.floor(n%3600/60)}m ${n%60}s`}
+function conditions(s){return (s.conds||[]).map(c=>{const ok=level(c.target_id)>=c.level;return {text:c.text_vi,ok}})}
+function reserved(){return state.queue.reduce((a,q)=>{if(q.status!=='waiting')return a;return {wood:a.wood+q.wood,stone:a.stone+q.stone}}, {wood:0,stone:0})}
+function canStart(q){return state.wood>=q.wood&&state.stone>=q.stone}
+function refresh(){
+$('mode').value=state.mode;$('speed').value=String(state.speed);$('wood').value=state.wood;$('stone').value=state.stone;
+$('levels').innerHTML=IDS.map(id=>{const b=records[id],lv=level(id);return `<div class="building"><div><b>${LABELS[id]}</b><div class="muted">Cấp ${lv} / 20</div></div><select data-level="${id}">${Array.from({length:21-(b.starts_at_lv1?1:0)},(_,i)=>i+(b.starts_at_lv1?1:0)).map(n=>`<option ${n===lv?'selected':''}>${n}</option>`).join('')}</select></div>`}).join('');
+$('pick').innerHTML=IDS.map(id=>`<option value="${id}">${LABELS[id]}</option>`).join('');$('detailPick').innerHTML=$('pick').innerHTML;
+$('woodLeft').textContent=fmt(state.wood);$('stoneLeft').textContent=fmt(state.stone);
+updatePick();renderQueue();renderData();renderDetail();
+}
+function validate(id,s){const b=records[id],lv=level(id),out=[];if(!s)return ['Đã đạt cấp tối đa hoặc chưa có bước nâng cấp.'];if(id!==2001&&s.to_lv>level(2001))out.push(`Cần Thành Chính Lv.${s.to_lv}.`);conditions(s).forEach(c=>{if(!c.ok)out.push(`Cần ${c.text}.`)});const existing=state.queue.filter(q=>q.building===id&&q.status!=='done');if(existing.length)out.push('Công trình này đã có nâng cấp trong hàng chờ.');if(state.queue.filter(q=>q.status!=='done').length>=3)out.push('Hàng chờ đã đủ 3 vị trí.');const r=reserved();if(state.wood-r.wood<s.wood||state.stone-r.stone<s.stone)out.push('Tài nguyên chưa đủ để bảo đảm cho toàn bộ hàng chờ.');return out}
+function updatePick(){const id=Number($('pick').value||IDS[0]),s=stepFor(id);$('next').value=s?`Lv.${s.to_lv}`:'Đã tối đa';$('stepInfo').innerHTML=s?`<b>${LABELS[id]}: ${s.from_lv} → ${s.to_lv}</b><p class="muted">🪵 ${fmt(s.wood)} gỗ · 🪨 ${fmt(s.stone)} đá · ⏱ ${sec(duration(s))}</p>${(s.conds||[]).map(c=>`<div class="${level(c.target_id)>=c.level?'good':'bad'}">${level(c.target_id)>=c.level?'✓':'!'} ${c.text_vi}</div>`).join('')}`:'Không còn bước nâng cấp.';const v=s?validate(id,s):['Không còn bước nâng cấp.'];$('validation').innerHTML=v.length?`<span class="bad">${v.join(' ')}</span>`:'<span class="good">Có thể thêm vào hàng chờ.</span>';$('add').disabled=!!v.length}
+function add(){const id=Number($('pick').value),s=stepFor(id);if(!s)return;const v=validate(id,s);if(v.length)return;state.queue.push({uid:Date.now()+Math.random(),building:id,from:s.from_lv,to:s.to_lv,wood:s.wood,stone:s.stone,duration:duration(s),status:'waiting',started:null,ends:null});save();startQueue();refresh()}
+function startQueue(){let active=state.queue.filter(q=>q.status==='active');for(const q of state.queue){if(active.length>=2)break;if(q.status!=='waiting')continue;if(state.wood<q.wood||state.stone<q.stone)continue;state.wood-=q.wood;state.stone-=q.stone;q.status='active';q.started=Date.now();q.ends=q.started+q.duration*1000;active.push(q)}save()}
+function complete(){let changed=false;for(const q of state.queue){if(q.status==='active'&&Date.now()>=q.ends){q.status='done';state.levels[q.building]=q.to;changed=true}}if(changed){startQueue();save();refresh()}else renderQueue()}
+function renderQueue(){const active=state.queue.filter(q=>q.status==='active'),waiting=state.queue.filter(q=>q.status==='waiting'),done=state.queue.filter(q=>q.status==='done');$('queueList').innerHTML=[...active,...waiting,...done].map(q=>{const p=records[q.building],left=q.status==='active'?Math.max(0,(q.ends-Date.now())/1000):q.duration,progress=q.status==='active'?Math.min(100,100-left/q.duration*100):q.status==='done'?100:0;return `<div class="queueitem"><div class="between"><b>${LABELS[q.building]} · ${q.from} → ${q.to}</b><span class="pill">${q.status==='active'?'ĐANG XÂY':q.status==='waiting'?'ĐANG CHỜ':'HOÀN THÀNH'}</span></div><small>🪵 ${fmt(q.wood)} · 🪨 ${fmt(q.stone)} · ${q.status==='active'?sec(left):sec(q.duration)}</small><div class="bar"><i style="width:${progress}%"></i></div>${q.status==='waiting'?`<button class="smallbtn" onclick="removeQ('${q.uid}')">Bỏ khỏi hàng chờ</button>`:''}</div>`}).join('')||'<p class="muted">Chưa có công trình nào.</p>'}
+function removeQ(uid){state.queue=state.queue.filter(q=>String(q.uid)!==uid);startQueue();save();refresh()}
+function renderData(){const rows=IDS.map(id=>{let b=records[id];return `<tr><td>${LABELS[id]}</td><td>${b.steps.length}</td><td>${b.steps[0].from_lv} → ${b.steps.at(-1).to_lv}</td></tr>`}).join('');$('dataSummary').innerHTML=`<p class="good">✓ Đã nạp ${IDS.length} công trình hiển thị / 13 bộ dữ liệu nguồn.</p><table class="data-table"><tr><th>Công trình</th><th>Bước</th><th>Phạm vi cấp</th></tr>${rows}</table>`}
+function renderDetail(){const id=Number($('detailPick').value||IDS[0]),b=records[id];$('detail').innerHTML=`<div style="overflow:auto"><table class="data-table"><tr><th>Cấp</th><th>Gỗ</th><th>Đá</th><th>0%</th><th>20%</th><th>40%</th><th>60%</th><th>Điều kiện</th></tr>${b.steps.map(s=>`<tr><td>${s.from_lv}→${s.to_lv}</td><td>${fmt(s.wood)}</td><td>${fmt(s.stone)}</td><td>${sec(s.time_0)}</td><td>${sec(s.time_20)}</td><td>${sec(s.time_40)}</td><td>${sec(s.time_60)}</td><td>${(s.conds||[]).map(c=>c.text_vi).join('; ')||'—'}</td></tr>`).join('')}</table></div>`}
+document.addEventListener('change',e=>{if(e.target.dataset.level){state.levels[e.target.dataset.level]=Number(e.target.value);save();refresh()}});
+$('mode').onchange=e=>{state.mode=e.target.value;save();refresh()};$('speed').onchange=e=>{state.speed=Number(e.target.value);save();refresh()};$('wood').onchange=e=>{state.wood=Math.max(0,Number(e.target.value));startQueue();save();refresh()};$('stone').onchange=e=>{state.stone=Math.max(0,Number(e.target.value));startQueue();save();refresh()};
+$('pick').onchange=updatePick;$('add').onclick=add;$('detailPick').onchange=renderDetail;$('clear').onclick=()=>{if(confirm('Xóa toàn bộ hàng chờ, kể cả công trình đang xây?')){state.queue=[];save();refresh()}};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));['build','queue','data'].forEach(id=>$(id).classList.toggle('hidden',id!==t.dataset.tab));if(t.dataset.tab==='data')renderDetail()});
+async function init(){try{const response=await fetch(SOURCE,{cache:'no-store'});if(!response.ok)throw Error('Không tải được dữ liệu GitHub');const html=await response.text();const match=html.match(/const DATA = (\{[\s\S]*?\});\s*\nconst SPR/);if(!match)throw Error('Không tìm thấy khối DATA trong nguồn');const data=JSON.parse(match[1]);for(const id of [2000,2001,2002,2003,2004,2005,2006,2008,2012,2013,2014,2015,2017]){const b=data.buildings.find(x=>x.id===id);if(!b)throw Error('Thiếu ID '+id);records[id]=b}loadState();$('load').classList.add('hidden');$('app').classList.remove('hidden');refresh();tick=setInterval(complete,1000)}catch(e){$('load').innerHTML=`<b class="bad">Không thể nạp dữ liệu.</b><p>${e.message}</p><p class="muted">Hãy kiểm tra mạng rồi tải lại trang. Bản thử nghiệm hiện lấy dữ liệu từ GitHub.</p><button onclick="location.reload()">Thử lại</button>`}}
+init();
+</script></body></html>
